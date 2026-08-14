@@ -21,19 +21,16 @@ to get the example projects running on your machine.
 
 ## Phase 4. Technical Modification
 
-Describe your small technical modification to the example project.
+Changes:
 
-Include:
+Refactored the sweep_feature function signature to accept values: Sequence[Any] rather than strictly list[float].
 
-- What you changed
-- Why you chose that change
-- How you verified that it worked
-- What result, output, chart, metric, or behavior confirmed the change
+Updated the Matplotlib plotting routine to use dynamic column indexing (df_sweep[FEATURE_NAME]) instead of hardcoding numeric features like "bill_length_mm".
 
-Compared with the example project,
-explain what is different and why the change matters.
+Extended the pipeline with a modular predict() interface and initialized baseline inputs dynamically from Seaborn's penguins dataset.
 
-Was it easy, or surprisingly challenging and why do you think so?
+Changed these for categorical support so now, unliek the xample project we can test it on categories such as species as shown in the Phase4 notebook. The seaborn dataset is thankfully very easy to work with these days specifically penguins.
+
 
 ## Phase 5. Custom Project
 
