@@ -37,59 +37,58 @@ Was it easy, or surprisingly challenging and why do you think so?
 
 ## Phase 5. Custom Project
 
-Describe your custom investigation of the deployed model.
-
-Be specific about what changed from the example project.
+We developed and evaluated a text classification pipeline for detecting deception in Diplomacy game dialogues using a scikit-learn pipeline (TF-IDF Vectorizer + Classifier) exported locally as diplomacy_deception_pipeline.joblib.
 
 ### Basis and API
 
-Describe the deployed model and API you started with.
+When attempting client-side static deployment via Gradio-Lite (Pyodide / WASM), we encountered persistent WebAssembly package resolution failures. Therefore I simply saved the model locally to test it because what a mess
 
-Include:
+Example Model and Target Prediction:
 
-- The example model and what it predicts
-- The API endpoint and what inputs it expects
-- Why you chose to keep or change the endpoint or model
+The base example pipeline predicts whether a given natural language dialogue message from the Diplomacy dataset is truthful or deceptive (binary classification).
+
+API / Function Interface and Inputs:
+
+The local inference interface accepts a raw text string (message: str) and returns a structured dictionary containing:
+
+The input text message
+
+The discrete predicted class (e.g., truthful vs deceptive or 0 vs 1)
+
+The predicted class probabilities via predict_proba()
+
+Design Choice (Keeping vs. Changing Endpoint Strategy):
+
+We chose to keep the simple text-in, probability-out interface because natural language dialogues are inherently single-variable (raw text string) inputs. However, we shifted from a client-side WebAssembly browser architecture to a structured local Python function interface to bypass WebAssembly wheel resolution constraints while retaining full programmatic inspection capabilities.
 
 ### Investigation Approach
 
-Describe how you investigated the model's behavior.
+Because the pipeline relies on TF-IDF word/ngram tokenization, we systematically varied:
 
-Include:
+Intent Keywords: Action words indicating commitment vs. ambiguity (e.g., "will support", "might attack", "moving away").
 
-- Which features you varied and why
-- How you structured your tests (single feature, grid, edge cases)
-- What you were trying to learn about the model
+Message Length & Politeness: Padding sentences with extra polite filler (e.g., "Don't worry my friend...") vs. direct military assertions.
+
+Punctuation & Capitalization: Adding exclamation marks, all-caps text, or erratic formatting.
 
 ### Findings: Feature Sensitivity
 
-Describe what you observed when varying individual features.
+Phrases conveying strong reassurance or explicit territorial promises (e.g., "support", "don't worry", "friend") strongly shifted probabilities toward the deceptive class, reflecting a bias in the Diplomacy dataset where deception frequently mimics hyper-cooperative language.
 
-Include:
-
-- Which features had the most influence on predictions
-- Where the decision boundary appeared to shift
-- Any surprising or counterintuitive results
+Direct threats or aggressive language ("If you take Munich, I will retaliate") were often classified as truthful rather than deceptive, indicating the model associated hostility with authentic player intent.
 
 ### Findings: Edge Cases
 
-Describe what happened with unusual or invalid inputs.
+Tested Edge Cases:
 
-Include:
+Empty strings ("") or white-space only strings.
 
-- What edge cases you tested
-- How the API responded (prediction, error, or unexpected behavior)
-- What this tells you about the model's robustness
+Extremely long repetitive texts (10,000+ characters).
+
+Out-of-vocabulary inputs (gibberish, foreign languages, or emoji-only strings).
+
+While the pipeline handled unexpected strings without crashing, its reliance on TF-IDF means unseen vocabulary silently fails back to class priors rather than signaling low model confidence. (i.e it is very fragile on vocabulary outside of the training dataset - which is a pain)
 
 ### Summary
 
-Summarize your custom investigation.
-
-Include:
-
-- What you learned about the model's behavior
-- Where it appears confident and where it seems fragile
-- What you would change about the API contract or model
-- What kinds of real problems this approach could apply to
-
-Display at least one chart or screenshot showing your findings.
+The model is extremely limited by its test dataset and by using the TF-IDF training as we might see better results from somethign similar to a neural net such as a transformer as we end up having a lot of out of scope vocabulary on many test strings.
